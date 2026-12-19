@@ -89,9 +89,10 @@ button:active:not(:disabled){transform:scale(.97)}
 </style>
 <div class="app">
 <aside class="side">
- <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true" style="width:28px;height:28px"><path d="M16 9c6 0 10 4.5 10 10.5S21.5 29 16 29 6 25 6 19.5 10 9 16 9z" fill="#e4432f"/><path d="M16 9c0-3 2-6 6-6-1 4-3 6-6 6z" fill="#5fbf86"/><circle cx="12" cy="17" r="2" fill="#ffc845"/></svg><span>CajuÍ<small>prospecção</small></span></div>
+ <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true" style="width:30px;height:30px"><defs><linearGradient id="cj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC845"/><stop offset=".55" stop-color="#F26B3A"/><stop offset="1" stop-color="#E4432F"/></linearGradient></defs><path d="M15.2 4.2c.4-1.6 1.6-2.6 3.4-2.9-.2 1.7-1.3 2.9-3.4 2.9z" fill="#5FBF86"/><path d="M16 4.6c-3.3 0-5.4 2.3-5.9 5.1-.5 2.4-2.6 4.1-2.6 7.3 0 3.6 3.6 5.6 8.5 5.6s8.5-2 8.5-5.6c0-3.2-2.1-4.9-2.6-7.3-.5-2.8-2.6-5.1-5.9-5.1z" fill="url(#cj)"/><path d="M12.6 21.6c-2.4 1.1-3.1 3.9-1.6 5.8 1.6 2 5 2.3 7.4.9 1.7-1 2.1-2.7 1.1-3.4-.9-.6-2-.1-3-.5-1.2-.5-1.4-1.8-1.6-2.9" fill="#A07A55"/><ellipse cx="12.4" cy="12.5" rx="1.4" ry="2.6" transform="rotate(18 12.4 12.5)" fill="#fff" opacity=".35"/></svg>
+<span>CajuÍ<small>prospecção</small></span></div>
  <nav id="nav" aria-label="Menu"></nav>
- <div class="foot"><span class="dot"></span>Sincronizado agora</div>
+ <div class="foot"><span class="dot"></span><span id="upd">Nenhuma lista carregada</span></div>
 </aside>
 <div class="main">
  <header class="topbar"><h1 id="ptitle">Painel</h1><span class="sp"></span><span class="sm muted" id="lastAct"></span><button id="undo" class="b-ghost" disabled title="Desfazer (Ctrl+Z)">↶ Desfazer</button></header>
@@ -669,7 +670,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const REF=new Date(2026,11,1,12),REFS='2026-12-01',START='2026-12-02';
+const REF=new Date(2026,11,1,12),REFS='2026-12-01',START=(()=>{const d=new Date();d.setDate(d.getDate()+1);while(d.getDay()%6===0)d.setDate(d.getDate()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const toObjs=t=>t.rows.map(r=>Object.fromEntries(t.cols.map((c,i)=>[c,r[i]])));
 const RAW=JSON.parse($('#base').textContent);
 let DATA=null,SRC='',LEADS=[],LOG=[],PAGE='painel',SEL=null,PSEL=null,FF='pronto',PF='pend',TAB='resumo',Q='',LEARN=null,SENT=[],HIST=[],PROPOSAL=null;
@@ -709,7 +710,7 @@ const slug=s=>norm(short(s)).replace(/[^a-z0-9]/g,'');
 
 // motor
 function run(){
- LOG=[];LEADS=[];SEL=PSEL=null;LEARN=null;SENT=[];HIST=[];PROPOSAL=null;W=JSON.parse(JSON.stringify(P0));$('#undo').disabled=true;$('#lastAct').textContent='';
+ LOG=[];LEADS=[];SEL=PSEL=null;LEARN=null;SENT=[];HIST=[];PROPOSAL=null;W=JSON.parse(JSON.stringify(P0));$('#undo').disabled=true;$('#lastAct').textContent='';stamp();
  const {L,M,C}=DATA;
  const mk=new Map(M.map(m=>[cn(m.cnpj),m])),ck=new Map(C.map(c=>[cn(c.cnpj),c])),cname=new Map(C.map(c=>[norm(c.razao_social),c]));
  const seen=new Map();
@@ -785,7 +786,7 @@ function proposeIA(x){
   if(x.cnpj.length!==14){const c=String(10000000+Math.floor(r()*89999999))+'0001'+String(10+Math.floor(r()*89));set('cnpj','CNPJ',c)}
   const f=20+Math.floor(r()*380),porte=f<50?'Pequena (5-49)':f<300?'Média (50-299)':'Grande (300+)',n=fakeName(r),dom=domainOf(x);
   set('setor','Setor',guessSetor(x.emp));set('func','Funcionários',f);set('porte','Porte',porte);set('nome','Decisor',n);set('cargo','Cargo',r()<.6?'Gerente de RH':'Coordenador(a) de Pessoas');set('email','E-mail',mailOf(n,dom));set('tel','Telefone',fakeTel(x,r));set('atual','Atualizado em',REFS);
-  return {ch,nw,fonte:'Busca com IA',conf:'média'};
+  return {ch,nw,fonte:'Fonte de teste (IA)',conf:'média'};
  }
  if(x.pend.includes('Contato não decide')||!x.nome){const n=fakeName(r);set('nome','Decisor',n);set('cargo','Cargo',r()<.6?'Gerente de RH':'Coordenador(a) de Pessoas');set('email','E-mail',mailOf(n,domainOf(x)));set('li','LinkedIn','linkedin.com/in/'+norm(n).replace(/\s+/g,'-')+'-'+Math.floor(100+r()*899))}
  if(x.idade>365){if(r()<.35){const n=fakeName(r);set('nome','Decisor',n);set('email','E-mail',mailOf(n,domainOf(x)))}set('atual','Atualizado em',REFS)}
@@ -793,13 +794,14 @@ function proposeIA(x){
  if(x.emailGen&&x.nome)set('email','E-mail',mailOf(x.nome,domainOf(x)));
  if(x.acento)set('email','E-mail',(x.email.split('@')[0])+'@'+slug(x.emp)+'.example.com.br');
  if(x.dddOff)set('tel','Telefone',fakeTel(x,r));
- return {ch,nw,fonte:'Busca com IA',conf:x.idade>365?'média':'alta'};
+ return {ch,nw,fonte:'Fonte de teste (IA)',conf:x.idade>365?'média':'alta'};
 }
 
 // estado: desfazer
 function snap(label){HIST.push({label,leads:JSON.stringify(LEADS),w:JSON.stringify(W),learn:LEARN,sent:SENT.slice()});if(HIST.length>40)HIST.shift();$('#undo').disabled=false;toast(label)}
 function undo(){const h=HIST.pop();if(!h)return;LEADS=JSON.parse(h.leads);W=JSON.parse(h.w);LEARN=h.learn;SENT=h.sent;PROPOSAL=null;$('#undo').disabled=!HIST.length;toast('Desfeito: '+h.label,true);render()}
-let tt;function toast(t,noUndo){$('#toastT').textContent=t;$('#toastU').hidden=!!noUndo;$('#toast').hidden=false;$('#lastAct').textContent='Última ação: '+t;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,5000)}
+function stamp(){const e=$('#upd');if(e)e.textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+let tt;function toast(t,noUndo){stamp();$('#toastT').textContent=t;$('#toastU').hidden=!!noUndo;$('#toast').hidden=false;$('#lastAct').textContent='Última ação: '+t;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,5000)}
 
 // navegação
 const ICON={painel:'<path d="M3 3h6v8H3zM11 3h6v4h-6zM11 9h6v8h-6zM3 13h6v4H3z" fill="currentColor"/>',importar:'<path d="M10 2v10m0 0l-4-4m4 4l4-4M3 14v3h14v-3" stroke="currentColor" stroke-width="2" fill="none"/>',fila:'<path d="M3 4h14M3 10h14M3 16h9" stroke="currentColor" stroke-width="2"/>',pend:'<circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M10 6v5M10 13.5v.5" stroke="currentColor" stroke-width="2"/>',sf:'<path d="M5 14a4 4 0 010-8 5 5 0 019.5 1A3.5 3.5 0 0115 14z" stroke="currentColor" stroke-width="2" fill="none"/>',aprende:'<path d="M3 15l4-5 3 3 6-8" stroke="currentColor" stroke-width="2" fill="none"/>'};
@@ -907,7 +909,7 @@ function formT(x){const o=(arr,v)=>arr.map(a=>`<option ${a===v?'selected':''}>${
  <label class="f">LinkedIn<input name="li" value="${esc(x.li||'')}"></label><label class="f">Funcionários<input name="func" type="number" min="1" value="${esc(x.func||'')}"></label>
  <label class="f" style="grid-column:1/-1;flex-direction:row;display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:500"><input type="checkbox" name="conf" style="width:auto" ${x.atual===REFS?'checked':''}> Conferi agora: o dado está atualizado</label>
  <div style="grid-column:1/-1;display:flex;gap:8px"><button class="b-green" type="submit">Salvar correção</button><button type="button" data-tab="resumo" class="b-ghost">Cancelar</button></div></form>`}
-function iaBox(x){if(!PROPOSAL||PROPOSAL.id!==x.id)return '';const p=PROPOSAL.p;return `<div class="ia"><h4>✦ O que a busca com IA encontrou · confiança ${p.conf}</h4><p class="sm muted" style="margin:0">${esc(p.fonte)}. Nada foi gravado ainda: confira e aceite.</p>${p.ch.length?`<div class="diff"><span class="sm muted">Campo</span><span class="sm muted">Antes</span><span class="sm muted">Encontrado</span>${p.ch.map(([l,a,b])=>`<span>${esc(l)}</span><span class="o">${esc(a)}</span><span class="n">${esc(b)}</span>`).join('')}</div><div style="display:flex;gap:8px"><button class="b-green" data-act="iaOk">Aceitar e conferir</button><button data-act="iaNo">Descartar</button></div>`:'<p>A busca não achou nada novo. Corrija à mão na aba “Corrigir dados”.</p>'}</div>`}
+function iaBox(x){if(!PROPOSAL||PROPOSAL.id!==x.id)return '';const p=PROPOSAL.p;return `<div class="ia"><h4>✦ O que a busca com IA encontrou · confiança ${p.conf} <span class="tag t-n" title="Busca em ambiente de teste: os dados não vêm de um fornecedor real">Fonte de teste</span></h4><p class="sm muted" style="margin:0">${esc(p.fonte)}. Nada foi gravado ainda: confira e aceite.</p>${p.ch.length?`<div class="diff"><span class="sm muted">Campo</span><span class="sm muted">Antes</span><span class="sm muted">Encontrado</span>${p.ch.map(([l,a,b])=>`<span>${esc(l)}</span><span class="o">${esc(a)}</span><span class="n">${esc(b)}</span>`).join('')}</div><div style="display:flex;gap:8px"><button class="b-green" data-act="iaOk">Aceitar e conferir</button><button data-act="iaNo">Descartar</button></div>`:'<p>A busca não achou nada novo. Corrija à mão na aba “Corrigir dados”.</p>'}</div>`}
 
 // fila
 function fila(){
@@ -977,24 +979,24 @@ function dl(name,text){try{const a=document.createElement('a');a.href=URL.create
 
 // aprendizado
 const TRUTH={porte:{'Pequena (5-49)':1.25,'Média (50-299)':1,'Grande (300+)':.75},cargo:{'Sócio(a)-administrador':1.5,'Gerente de RH':1.1,'Coordenador(a) de Pessoas':1,'Diretor(a) Financeiro':.75,'Analista de DP':.7,'Assistente Administrativo':.4},origem:{'Indicação de cliente':2.2,'Lista de feira':1.2,'Leads perdidos (reabordagem)':.9,'Pesquisa no LinkedIn':.9,'Lista comprada':.5}};
-function learn(){
- const pool=LEADS.filter(x=>x.enr);if(!pool.length)return;snap('Simulação de 4 semanas');
+function learn(teste){
+ const pool=LEADS.filter(x=>x.enr);if(!pool.length)return;const nReal=LEADS.filter(x=>x.out&&x.out!=='—').length;if(!teste&&!nReal)return;snap(teste?'Recalibração com histórico de teste':'Recalibração com '+nReal+' resultados marcados');
  const r=rng(20261201),hist=[];
- for(let i=0;i<1600;i++){const x=pool[Math.floor(r()*pool.length)];const pe=x.idade<=180?.07:x.idade<=365?.2:.4,err=r()<pe,p=Math.min(.6,.06*(TRUTH.porte[x.porte]||1)*(TRUTH.cargo[x.cargo]||1)*(TRUTH.origem[x.origem]||1)*(x.emailGen?.7:1));hist.push({x,err,re:!err&&r()<p})}
+ if(teste)for(let i=0;i<1600;i++){const x=pool[Math.floor(r()*pool.length)];const pe=x.idade<=180?.07:x.idade<=365?.2:.4,err=r()<pe,p=Math.min(.6,.06*(TRUTH.porte[x.porte]||1)*(TRUTH.cargo[x.cargo]||1)*(TRUTH.origem[x.origem]||1)*(x.emailGen?.7:1));hist.push({x,err,re:!err&&r()<p})}
  for(const x of LEADS)if(x.out&&x.out!=='—')hist.push({x,err:x.out==='Decisor errado',re:x.out==='Reunião marcada',real:1});
  const tot=hist.length,mt=hist.filter(h=>h.re).length,base=mt/tot,k=20,groups={};
- for(const g of ['porte','cargo','origem']){const rows=Object.keys(P0[g]).map(v=>{const hs=hist.filter(h=>h.x[g]===v),m=hs.filter(h=>h.re).length;return {v,n:hs.length,m,rate:(m+k*base)/(hs.length+k)}});const mx=Math.max(...rows.map(o=>o.rate));rows.forEach(o=>{o.before=W[g][o.v];o.after=Math.round(.5*o.before+.5*MAXG[g]*o.rate/mx)});groups[g]=rows}
+ for(const g of ['porte','cargo','origem']){const rows=Object.keys(P0[g]).map(v=>{const hs=hist.filter(h=>h.x[g]===v),m=hs.filter(h=>h.re).length;return {v,n:hs.length,m,rate:(m+k*base)/(hs.length+k)}});const mx=Math.max(...rows.map(o=>o.rate));rows.forEach(o=>{o.before=W[g][o.v];o.after=mx?Math.round(.5*o.before+.5*MAXG[g]*o.rate/mx):o.before});groups[g]=rows}
  const ages=[['até 180 dias',h=>h.x.idade<=180],['181 a 365 dias',h=>h.x.idade>180&&h.x.idade<=365],['mais de 1 ano',h=>h.x.idade>365]].map(([l,f])=>{const hs=hist.filter(f);return {l,e:hs.length?hs.filter(h=>h.err).length/hs.length:0}});
  const ord=()=>pool.slice().sort((a,b)=>b.pot-a.pot);ord().forEach((x,i)=>x.rank0=i+1);
  for(const g in groups)for(const o of groups[g])W[g][o.v]=o.after;
  pool.forEach(x=>{score(x);x.steps=cadence(x)});ord().forEach((x,i)=>x.rank=i+1);
- LEARN={groups,ages,tot,mt,real:hist.filter(h=>h.real).length};render();
+ LEARN={groups,ages,tot,mt,real:hist.filter(h=>h.real).length,teste:!!teste};toast(teste?'Pesos recalibrados com histórico de teste':'Pesos recalibrados com '+nReal+' resultados marcados');render();
 }
 function aprendeP(){
  const T={porte:'Porte',cargo:'Cargo do decisor',origem:'Origem do lead'};
- let h=`<div class="card sec" style="margin-bottom:16px"><div class="loop"><span class="r">Nota de potencial</span>→<span>SDR aborda</span>→<span>Resultado no Salesforce</span>→<span class="g">Pesos ajustados</span>→<span class="r">Fila reordenada</span></div><p style="margin:0">Hoje alguém define o que vale mais (porte, cargo, origem) e nunca confere. Aqui, toda semana os resultados registrados no Salesforce mostram o que realmente vira reunião, e a nota se ajusta. Cada rodada anda só metade do caminho, e a liderança aprova antes de valer.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="b-red" data-act="learn">Recalibrar com histórico de teste</button>${LEARN?'<button data-act="unlearn">Voltar aos pesos iniciais</button>':''}</div><p class="sm muted" style="margin:10px 0 0">Os resultados marcados nos leads aprovados também entram no cálculo.</p></div>`;
+ let h=`<div class="card sec" style="margin-bottom:16px"><div class="loop"><span class="r">Nota de potencial</span>→<span>SDR aborda</span>→<span>Resultado no Salesforce</span>→<span class="g">Pesos ajustados</span>→<span class="r">Fila reordenada</span></div><p style="margin:0">Hoje alguém define o que vale mais (porte, cargo, origem) e nunca confere. Aqui, toda semana os resultados registrados no Salesforce mostram o que realmente vira reunião, e a nota se ajusta. Cada rodada anda só metade do caminho, e a liderança aprova antes de valer.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${(()=>{const n=LEADS.filter(x=>x.out&&x.out!=='—').length;return `<button class="b-red" data-act="learnReal" ${n?'':'disabled title="Marque o resultado de leads aprovados na Fila do dia"'}>Recalibrar com resultados marcados (${n})</button>`})()}<button data-act="learn">Rodar com histórico de teste</button>${LEARN?'<button data-act="unlearn">Voltar aos pesos iniciais</button>':''}</div><p class="sm muted" style="margin:10px 0 0">Resultados marcados usam só o que o time registrou. O histórico de teste gera 1.600 abordagens de exemplo para mostrar o ajuste.</p></div>`;
  if(LEARN){const all=Object.values(LEARN.groups).flat().map(o=>({...o,d:o.after-o.before})).sort((a,b)=>b.d-a.d),u=all.filter(o=>o.d>0).slice(0,2),w=all.filter(o=>o.d<0).slice(-2),mv=LEADS.filter(x=>x.rank0).sort((a,b)=>(b.rank0-b.rank)-(a.rank0-a.rank))[0],mxe=Math.max(...LEARN.ages.map(a=>a.e))||1;
-  h+=`<div class="card sec" style="background:var(--yelS);border-color:#f3e2a8"><b>Em ${LEARN.tot.toLocaleString('pt-BR')} abordagens (${LEARN.mt} reuniões${LEARN.real?`, ${LEARN.real} marcadas por você`:''}):</b> ${u.map(o=>esc(o.v)).join(' e ')} converteram mais do que o palpite inicial; ${w.map(o=>esc(o.v)).join(' e ')}, menos. ${mv?`${esc(mv.emp)} subiu ${mv.rank0-mv.rank} posições na fila.`:''}</div>
+  h+=`<div class="card sec" style="background:var(--yelS);border-color:#f3e2a8"><b>${LEARN.teste?'Histórico de teste: ':'Resultados marcados: '}${LEARN.tot.toLocaleString('pt-BR')} abordagens (${LEARN.mt} reuniões${LEARN.teste&&LEARN.real?`, ${LEARN.real} ${LEARN.real>1?'marcadas':'marcada'} por você`:''}):</b> ${u.map(o=>esc(o.v)).join(' e ')} converteram mais do que o palpite inicial; ${w.map(o=>esc(o.v)).join(' e ')}, menos. ${mv?`${esc(mv.emp)} subiu ${mv.rank0-mv.rank} posições na fila.`:''}</div>
   <div class="lg">${['porte','cargo','origem'].map(g=>`<div class="card sec"><h3>${T[g]}</h3><div class="wt muted" style="font-size:11.5px"><span>Valor</span><span>Antes</span><span>Reuniões</span><span>Depois</span></div>${LEARN.groups[g].map(o=>{const d=o.after-o.before;return `<div class="wt"><span>${esc(o.v)}</span><span>${o.before}</span><span class="muted">${o.n?(o.m/o.n*100).toFixed(1).replace('.',','):'0'}%</span><b class="${d>0?'up':d<0?'dn':''}">${o.after}${d?(d>0?' ▲':' ▼'):''}</b></div>`}).join('')}</div>`).join('')}</div>
   <div class="card sec"><h3>A fonte de dados também é avaliada</h3><p class="sm muted" style="margin:0">Quantas vezes o SDR marcou “decisor errado”, pela idade do dado</p><div class="qb">${LEARN.ages.map(a=>`<div><span>${a.l}</span><i style="width:${a.e/mxe*100}%"></i><b>${Math.round(a.e*100)}%</b></div>`).join('')}</div><p style="margin:12px 0 0"><b>Sugestão:</b> atualizar dados com mais de 6 meses antes de abordar.</p></div>`}
  $('#p-aprende').innerHTML=h;
@@ -1043,7 +1045,8 @@ document.addEventListener('click',e=>{
  if(a==='send'){SENT=LEADS.filter(x=>x.status==='aprov').map(x=>({r:x.existe?'Atualizado':'Criado',t:`${x.emp} · CNPJ ${fmtCnpj(x.cnpj)} · ${x.steps.length} passos de cadência${x.acento?' · e-mail retido para verificar':''}`}));render();return}
  if(a==='dl1'){const ap=LEADS.filter(x=>x.status==='aprov');dl('leads_salesforce.csv',csv([MAP.map(m=>m[1]),...ap.map(x=>MAP.map(m=>m[2](x)))]));return}
  if(a==='dl2'){const ap=LEADS.filter(x=>x.status==='aprov');dl('cadencia.csv',csv([['CNPJ__c','Company','Contato','Passo','Data','Canal','Tipo','Assunto','Mensagem'],...ap.flatMap(x=>x.steps.map(s=>{const m=x.msgs[s.k];return [x.cnpj,x.emp,x.nome,'Dia '+s.d,addBiz(START,s.d).toLocaleDateString('pt-BR'),m.canal,m.canal==='E-mail'?'Automático':'Tarefa para o SDR',m.assunto,m.corpo]}))]));return}
- if(a==='learn'){learn();return}
+ if(a==='learn'){learn(true);return}
+ if(a==='learnReal'){learn(false);return}
  if(a==='unlearn'){snap('Pesos iniciais restaurados');W=JSON.parse(JSON.stringify(P0));LEARN=null;LEADS.filter(x=>x.enr).forEach(x=>{score(x);x.steps=cadence(x);x.rank0=x.rank=null});render();return}
 });
 document.addEventListener('submit',e=>{if(e.target.id!=='fx')return;e.preventDefault();const x=LEADS.find(l=>l.id===(PAGE==='fila'?SEL:PSEL));if(!x)return;snap('Dados corrigidos: '+x.emp);applyForm(x,new FormData(e.target));TAB='resumo';render();if(x.status==='pronto'&&PAGE==='pend')toast('Resolvido! '+x.emp+' foi para a Fila do dia')});
